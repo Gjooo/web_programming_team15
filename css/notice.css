@@ -27,6 +27,7 @@
 
 /* 검색 */
 .search { display: flex; align-items: center; gap: 6px; }
+.search[hidden] { display: none; }
 .search-input {
   width: 240px;
   max-width: 50vw;
@@ -107,6 +108,30 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* 마지막 조회 시각 */
+.notice-status {
+  padding-top: 12px;
+  font-size: 14px;
+  color: var(--text-sub);
+  text-align: right;
+}
+.notice-status[hidden] { display: none; }
+/* 불러오는 중: 제목(또는 조회 시각) 앞에 돌아가는 로딩 아이콘 */
+.notice-item.loading .notice-title { color: var(--text-sub); }
+.notice-status.loading::before,
+.notice-item.loading .notice-title::before {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 8px;
+  border: 2px solid #d5deeb;
+  border-top-color: var(--active-text);
+  border-radius: 50%;
+  vertical-align: -0.08em;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 .notice-date {
   font-size: 15px;
   color: var(--text-sub);
