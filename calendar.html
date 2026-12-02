@@ -3,10 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>캘린더</title>
+  <title>캘린더 · 숭실대 올인원</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
   <link rel="stylesheet" href="css/layout.css" />
-  <link rel="stylesheet" href="css/planner.css">
+  <link rel="stylesheet" href="css/bootstrap-theme.css" />
+  <link rel="stylesheet" href="css/planner.css" />
+  <script defer src="scripts/common.js"></script>
+  <script defer src="scripts/auth.js"></script>
   <script defer src="scripts/planner.js"></script>
 </head>
 <body>
@@ -41,26 +45,52 @@
           <img src="icons/notice.svg" alt="" />
           <span>공지사항</span>
         </a>
-        <a href="settings.html" aria-label="설정">
-          <img src="icons/settings.svg" alt="" />
-          <span>설정</span>
-        </a>
       </nav>
     </aside>
 
-    <!-- 메인 영역: 페이지별 내용이 들어갈 자리 -->
+    <!-- 캘린더: 내 일정(서버 DB) + LMS 일정 · 과제, 월간 / 주간 보기 -->
     <main class="main planner" data-page="calendar">
-      <h1>캘린더</h1>
-      <section aria-label="월간 달력">
-        <header><h2 id="month"></h2><div><button id="prev" aria-label="이전 달">‹</button> <button id="today">오늘</button> <button id="next" aria-label="다음 달">›</button></div></header>
+      <header class="page-header">
+        <h1 class="page-title">캘린더</h1>
+        <div class="btn-group" role="group" aria-label="보기 전환">
+          <button type="button" class="btn btn-outline-secondary btn-sm active" data-view="month" aria-pressed="true">월간</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-view="week" aria-pressed="false">주간</button>
+        </div>
+      </header>
+
+      <div class="alert alert-light border d-flex flex-wrap align-items-center gap-3 login-required" id="login-required" hidden>
+        <span class="flex-grow-1">로그인하면 내 일정을 저장하고, LMS 일정 · 과제 마감도 함께 볼 수 있습니다.</span>
+        <a class="btn btn-primary btn-sm" href="/auth/login">u-SAINT로 로그인</a>
+      </div>
+
+      <section class="calendar" aria-label="달력">
+        <div class="calendar-bar">
+          <h2 id="period"></h2>
+          <div class="btn-group" role="group" aria-label="기간 이동">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="prev" aria-label="이전">‹</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="today">오늘</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="next" aria-label="다음">›</button>
+          </div>
+        </div>
         <div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div id="days"></div>
       </section>
-      <h2 id="selection"></h2>
-      <form id="entry"><label>일정 이름<input id="title" required maxlength="120" autocomplete="off"></label>
 
-      <button class="primary">추가</button></form>
-      <ul id="items" aria-live="polite"></ul>
+      <h2 class="planner-subtitle" id="selection"></h2>
+      <form id="entry" class="planner-form">
+        <fieldset id="entry-fields">
+          <div class="row g-2 align-items-end">
+            <div class="col">
+              <label class="form-label" for="title">일정 이름</label>
+              <input class="form-control" id="title" required maxlength="120" autocomplete="off" />
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-primary">추가</button>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+      <ul class="list-group" id="items" aria-live="polite"></ul>
     </main>
   </div>
 </body>

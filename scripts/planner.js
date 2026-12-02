@@ -1,102 +1,238 @@
+// 캘린더 · 할 일: 로그인한 학번의 일정 · 할 일을 서버 DB(/api/planner)에 저장한다
+// 캘린더에는 LMS 일정 · 과제(/api/lms)도 함께 보여 준다 (읽기 전용)
 const calendar = document.querySelector('.planner').dataset.page === 'calendar';
-const key = 'team15.planner.v1';
 const byId = id => document.getElementById(id);
-const dateKey = date => [date.getFullYear(), date.getMonth()+1, date.getDate()].map(n => String(n).padStart(2,'0')).join('-');
-let selected = new Date();
-let entries = JSON.parse(localStorage.getItem(key) || '[]');
+const LMS_TYPE = { assignment: '과제', class: '수업', exam: '시험' };
 
-function save(next) {
+let selected = new Date();
+let view = 'month';      // 캘린더 보기: month | week
+let entries = [];        // 내 일정 · 할 일 [{id, title, type: 'event' | 'task', date, done}]
+let lmsItems = [];       // [{type, course, title, due, url}]
+let loggedIn = false;
+let loadError = '';
+
+const entriesOn = key => entries.filter(item => item.date === key);
+const lmsOn = key => lmsItems.filter(item => item.due.slice(0, 10) === key);
+
+async function load() {
   try {
-    localStorage.setItem(key, JSON.stringify(next));
-  } catch {
-    alert('브라우저에 저장하지 못했습니다. 저장 공간을 확인해 주세요.');
-    return false;
+    const { studentId } = await api('GET', '/api/me');
+    loggedIn = Boolean(studentId);
+    [entries, lmsItems] = loggedIn
+      ? await Promise.all([api('GET', '/api/planner'), calendar ? api('GET', '/api/lms') : []])
+      : [[], []];
+    loadError = '';
+  } catch (error) {
+    loadError = error.message;
   }
-  entries = next;
+  byId('login-required').hidden = loggedIn || Boolean(loadError);
+  byId('entry-fields').disabled = !loggedIn;
   render();
-  return true;
+}
+
+// 서버에 저장한 뒤 다시 그린다. 실패하면 알리고 이전 상태로 그린다
+async function change(request) {
+  try {
+    await request();
+  } catch (error) {
+    alert(error.message);
+  }
+  render();
+}
+
+// 캘린더에 보여 줄 날짜들: 월간은 그달 1일~말일, 주간은 선택한 날이 있는 주의 일~토
+function visibleDays() {
+  const year = selected.getFullYear();
+  const month = selected.getMonth();
+  if (view === 'week') {
+    const start = selected.getDate() - selected.getDay();
+    return Array.from({ length: 7 }, (_, i) => new Date(year, month, start + i));
+  }
+  return Array.from({ length: new Date(year, month + 1, 0).getDate() }, (_, i) => new Date(year, month, i + 1));
+}
+
+function chip(text, kind, done) {
+  const tag = document.createElement('small');
+  tag.className = 'chip chip-' + kind;
+  tag.classList.toggle('done', Boolean(done));
+  tag.textContent = text;
+  return tag;
 }
 
 function renderCalendar() {
-  const year = selected.getFullYear();
-  const month = selected.getMonth();
-  byId('month').textContent = year + '년 ' + (month+1) + '월';
-  byId('selection').textContent = (month+1) + '월 ' + selected.getDate() + '일 일정';
-  const days = byId('days');
-  days.replaceChildren();
-  for (let day = 1; day <= new Date(year,month+1,0).getDate(); day++) {
-    const date = new Date(year,month,day);
-    const stamp = dateKey(date);
+  const days = visibleDays();
+  const first = days[0];
+  const last = days[days.length - 1];
+  byId('period').textContent = view === 'week'
+    ? `${first.getMonth() + 1}월 ${first.getDate()}일 – ${last.getMonth() + 1}월 ${last.getDate()}일`
+    : `${selected.getFullYear()}년 ${selected.getMonth() + 1}월`;
+  byId('selection').textContent = `${selected.getMonth() + 1}월 ${selected.getDate()}일 일정`;
+
+  const selectedKey = dateKey(selected);
+  const todayKey = dateKey(new Date());
+  const box = byId('days');
+  box.dataset.view = view;
+  const cells = days.map(date => {
+    const key = dateKey(date);
     const button = document.createElement('button');
-    if (day === 1) button.style.gridColumnStart = date.getDay()+1;
-    button.textContent = day;
-    button.classList.toggle('selected', day === selected.getDate());
-    button.setAttribute('aria-pressed', String(day === selected.getDate()));
-    const count = entries.filter(item => item.date === stamp).length;
-    if (count) {
-      const badge = document.createElement('small');
-      badge.textContent = count + '건';
-      button.append(badge);
+    button.type = 'button';
+    button.classList.toggle('selected', key === selectedKey);
+    button.classList.toggle('today', key === todayKey);
+    button.setAttribute('aria-pressed', String(key === selectedKey));
+    const number = document.createElement('span');
+    number.className = 'day-number';
+    number.textContent = view === 'week' && (date === first || date.getDate() === 1)
+      ? `${date.getMonth() + 1}/${date.getDate()}` : date.getDate();
+    button.append(number);
+
+    const mine = entriesOn(key);
+    const lms = lmsOn(key);
+    if (view === 'week') {
+      // 주간: 제목까지 보여 준다
+      mine.forEach(item => button.append(chip(item.title, item.type, item.done)));
+      lms.forEach(item => button.append(chip(item.title, 'lms')));
+    } else {
+      // 월간: 건수만
+      if (mine.length) button.append(chip(mine.length + '건', 'count'));
+      if (lms.length) button.append(chip('LMS ' + lms.length, 'lms'));
     }
-    button.onclick = () => { selected = date; render(); };
-    days.append(button);
+    button.addEventListener('click', () => { selected = date; render(); });
+    return button;
+  });
+  // 월간: 1일 앞과 말일 뒤의 빈칸 (주간은 항상 일~토 7칸)
+  const blank = () => Object.assign(document.createElement('span'), { className: 'blank' });
+  const lead = first.getDay();
+  const trail = (7 - ((lead + days.length) % 7)) % 7;
+  box.replaceChildren(
+    ...Array.from({ length: lead }, blank),
+    ...cells,
+    ...Array.from({ length: trail }, blank),
+  );
+}
+
+function emptyRow(text) {
+  const row = document.createElement('li');
+  row.className = 'list-group-item text-body-secondary';
+  row.textContent = text;
+  return row;
+}
+
+// LMS 항목: 읽기 전용, 원본 LMS로 가는 링크
+function lmsRow(item) {
+  const row = document.createElement('li');
+  row.className = 'list-group-item d-flex align-items-center gap-3';
+  const label = document.createElement('span');
+  label.className = 'badge text-bg-light border';
+  label.textContent = 'LMS';
+  const title = document.createElement('a');
+  title.className = 'flex-grow-1 text-reset';
+  title.href = item.url;
+  title.target = '_blank';
+  title.rel = 'noopener';
+  title.textContent = `[${item.course}] ${item.title}`;
+  const detail = document.createElement('small');
+  detail.className = 'text-body-secondary';
+  detail.textContent = `${LMS_TYPE[item.type]} · ${item.due.slice(11, 16)}`;
+  row.append(label, title, detail);
+  return row;
+}
+
+function itemRow(item) {
+  const row = document.createElement('li');
+  row.className = 'list-group-item d-flex align-items-center gap-3';
+  if (item.type === 'task') {
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = 'form-check-input m-0 flex-shrink-0';
+    check.checked = item.done;
+    check.setAttribute('aria-label', item.title + ' 완료');
+    check.addEventListener('change', () => change(async () => {
+      const saved = await api('PATCH', '/api/planner/' + item.id, { done: check.checked });
+      entries = entries.map(entry => (entry.id === saved.id ? saved : entry));
+    }));
+    row.append(check);
   }
+  const title = document.createElement('span');
+  title.className = 'flex-grow-1 text-break';
+  title.classList.toggle('done', item.done);
+  title.textContent = item.title;
+  const detail = document.createElement('small');
+  detail.className = 'text-body-secondary';
+  detail.textContent = calendar ? (item.type === 'task' ? '할 일 마감' : '일정') : (item.date || '마감일 없음');
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'btn btn-outline-secondary btn-sm';
+  remove.textContent = '삭제';
+  remove.addEventListener('click', () => {
+    if (!confirm(item.title + ' 항목을 삭제할까요?')) return;
+    change(async () => {
+      await api('DELETE', '/api/planner/' + item.id);
+      entries = entries.filter(entry => entry.id !== item.id);
+    });
+  });
+  row.append(title, detail, remove);
+  return row;
 }
 
 function render() {
   if (calendar) renderCalendar();
-  const visible = entries.filter(item => calendar ? item.date === dateKey(selected)
-    : item.type === 'task' && (byId('filter').value === 'all' || item.done === (byId('filter').value === 'done')));
   const list = byId('items');
-  list.replaceChildren();
-  if (!visible.length) {
-    const empty = document.createElement('li');
-    empty.textContent = calendar ? '이 날짜에 등록된 일정이 없습니다.' : '표시할 할 일이 없습니다.';
-    list.append(empty);
-  }
-  for (const item of visible) {
-    const row = document.createElement('li');
-    if (item.type === 'task') {
-      const check = document.createElement('input');
-      check.type = 'checkbox';
-      check.checked = item.done;
-      check.setAttribute('aria-label', item.title + ' 완료');
-      check.onchange = () => { if (!save(entries.map(e => e.id === item.id ? {...e, done:check.checked} : e))) render(); };
-      row.append(check);
-    }
-    const title = document.createElement('span');
-    title.textContent = item.title;
-    title.classList.toggle('done', item.done);
-    const detail = document.createElement('small');
-    detail.textContent = calendar ? (item.type === 'task' ? '할 일 마감' : '일정') : item.date;
-    const remove = document.createElement('button');
-    remove.textContent = '삭제';
-    remove.onclick = () => { if (confirm(item.title + ' 항목을 삭제할까요?')) save(entries.filter(e => e.id !== item.id)); };
-    row.append(title, detail, remove);
-    list.append(row);
-  }
+  if (loadError) return list.replaceChildren(emptyRow('불러오지 못했습니다: ' + loadError));
+  if (!loggedIn) return list.replaceChildren(emptyRow(calendar ? '로그인하면 일정이 표시됩니다.' : '로그인하면 할 일이 표시됩니다.'));
+
+  const filter = calendar ? '' : byId('filter').value;
+  const mine = calendar
+    ? entriesOn(dateKey(selected))
+    : entries.filter(item => item.type === 'task' && (filter === 'all' || item.done === (filter === 'done')));
+  const lms = calendar ? lmsOn(dateKey(selected)) : [];
+  const rows = [...lms.map(lmsRow), ...mine.map(itemRow)];
+  list.replaceChildren(...(rows.length ? rows
+    : [emptyRow(calendar ? '이 날짜에 등록된 일정이 없습니다.' : '표시할 할 일이 없습니다.')]));
 }
 
-byId('entry').onsubmit = event => {
+byId('entry').addEventListener('submit', event => {
   event.preventDefault();
-  const title = byId('title').value.trim();
-  if (!title) { byId('title').value = ''; byId('title').reportValidity(); return; }
-  const entry = {id:crypto.randomUUID(), title, type:calendar ? 'event' : 'task', date:calendar ? dateKey(selected) : byId('due').value, done:false};
-  if (save([...entries, entry])) {
-    event.target.reset();
-    if (!calendar && byId('filter').value === 'done') { byId('filter').value = 'all'; render(); }
-    byId('title').focus();
+  const input = byId('title');
+  const title = input.value.trim();
+  if (!title) {
+    input.value = '';
+    input.reportValidity();
+    return;
   }
-};
+  const body = { title, type: calendar ? 'event' : 'task', date: calendar ? dateKey(selected) : byId('due').value };
+  change(async () => {
+    entries.push(await api('POST', '/api/planner', body));
+    event.target.reset();
+    // 완료 목록을 보고 있었으면 새 할 일이 보이도록 전체로 바꾼다
+    if (!calendar && byId('filter').value === 'done') byId('filter').value = 'all';
+    input.focus();
+  });
+});
+
 if (calendar) {
-  function moveMonth(offset) { selected = new Date(selected.getFullYear(), selected.getMonth()+offset, 1); render(); }
-  byId('prev').onclick = () => moveMonth(-1);
-  byId('next').onclick = () => moveMonth(1);
-  byId('today').onclick = () => { selected = new Date(); render(); };
+  // 월간은 한 달, 주간은 한 주씩 이동
+  const move = step => {
+    selected = view === 'week'
+      ? new Date(selected.getFullYear(), selected.getMonth(), selected.getDate() + 7 * step)
+      : new Date(selected.getFullYear(), selected.getMonth() + step, 1);
+    render();
+  };
+  byId('prev').addEventListener('click', () => move(-1));
+  byId('next').addEventListener('click', () => move(1));
+  byId('today').addEventListener('click', () => { selected = new Date(); render(); });
+  const viewButtons = document.querySelectorAll('[data-view]');
+  viewButtons.forEach(button => button.addEventListener('click', () => {
+    view = button.dataset.view;
+    viewButtons.forEach(other => {
+      other.classList.toggle('active', other === button);
+      other.setAttribute('aria-pressed', String(other === button));
+    });
+    render();
+  }));
 } else {
-  byId('filter').onchange = render;
+  byId('filter').addEventListener('change', render);
 }
-function reload() { entries = JSON.parse(localStorage.getItem(key) || '[]'); render(); }
-window.addEventListener('storage', reload);
-window.addEventListener('pageshow', reload);
-render();
+
+load();
+// 뒤로 가기로 돌아왔을 때 다른 페이지에서 바꾼 내용 반영
+window.addEventListener('pageshow', event => { if (event.persisted) load(); });

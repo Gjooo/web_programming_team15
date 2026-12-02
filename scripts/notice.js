@@ -2,12 +2,20 @@
 const tabs = document.querySelectorAll('.tab');
 const list = document.getElementById('notice-list');
 const frames = document.getElementById('notice-frames');
+const search = document.querySelector('.search');
+const status = document.getElementById('notice-status');
 
 tabs.forEach(tab => tab.addEventListener('click', () => {
-  tabs.forEach(t => t.classList.toggle('active', t === tab));
+  tabs.forEach(t => {
+    t.classList.toggle('active', t === tab);
+    t.setAttribute('aria-selected', t === tab);
+  });
   const isAll = tab.dataset.tab === 'all';
   list.hidden = !isAll;
+  status.hidden = !isAll;
   frames.hidden = isAll;
+  // 검색은 전체 탭 목록에만 적용되므로 다른 탭에서는 숨긴다
+  search.hidden = !isAll;
   frames.dataset.tab = tab.dataset.tab;
   if (isAll) return;
 
@@ -25,6 +33,45 @@ tabs.forEach(tab => tab.addEventListener('click', () => {
   }));
   fitPrFrame();
 }));
+
+// 전체 탭: 서버(server.py)가 보관 중인 출처별 최신 공지로 각 항목을 채운다
+function showNotices(data) {
+  const time = data.checked &&
+    new Date(data.checked * 1000).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+  status.classList.toggle('loading', data.refreshing);
+  status.textContent = data.refreshing
+    ? '새로 가져오는 중' + (time ? ' · 마지막 조회 ' + time : '')
+    : '마지막 조회 ' + time;
+
+  list.querySelectorAll('.notice-item').forEach(item => {
+    const notice = data.notices[item.dataset.source];
+    const title = item.querySelector('.notice-title');
+    // 이전 결과가 없는 항목만 가져오는 동안 로딩으로 둔다
+    item.classList.toggle('loading', !notice && data.refreshing);
+    if (!notice) {
+      title.textContent = data.refreshing ? '불러오는 중' : '불러오지 못했습니다';
+      return;
+    }
+    title.textContent = notice.title;
+    title.href = notice.url;
+    item.querySelector('.notice-date').textContent = notice.date;
+    item.querySelector('.notice-desc').textContent = notice.desc;
+  });
+}
+
+// 페이지를 열면 서버에 다시 가져오라고 하고, 끝날 때까지 2초마다 결과를 받아 온다
+// 가져오는 동안에는 이전 결과가 보이고, 새로 받은 항목부터 바뀐다
+async function loadNotices() {
+  await fetch('/api/notices/refresh', { method: 'POST' }).catch(() => {});
+  while (true) {
+    const data = await fetch('/api/notices').then(res => res.json())
+      .catch(() => ({ refreshing: false, notices: {} }));
+    showNotices(data);
+    if (!data.refreshing) break;
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+}
+loadNotices();
 
 // 인스타 임베드가 보내 주는 높이에 맞춰 블록 높이 설정
 window.addEventListener('message', e => {

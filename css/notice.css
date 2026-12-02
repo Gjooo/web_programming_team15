@@ -1,32 +1,9 @@
 /* ===== 공지사항 페이지 ===== */
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 36px;
-  margin-bottom: 12px;
-}
-.page-title {
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.icon-btn {
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: none;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.icon-btn:hover { background: var(--hover-bg); }
-.icon-btn img { width: 18px; height: 18px; }
+/* 제목 줄 · 아이콘 버튼(.page-header, .page-title, .icon-btn)은 layout.css 공통 */
 
 /* 검색 */
 .search { display: flex; align-items: center; gap: 6px; }
+.search[hidden] { display: none; }
 .search-input {
   width: 240px;
   max-width: 50vw;
@@ -71,7 +48,7 @@
 .tab.active[data-tab="insta"] { border-bottom-color: var(--src-insta); }
 
 /* 전체 탭: 공지 목록 */
-.notice-list { list-style: none; }
+.notice-list { list-style: none; margin: 0; padding: 0; }
 /* 첫 줄: 종류, 제목, 날짜 / 둘째 줄: 내용 (제목 열에 맞춤) */
 .notice-item {
   display: grid;
@@ -84,7 +61,14 @@
 }
 .notice-item:hover { background: var(--sidebar-bg); }
 .notice-item[hidden] { display: none; }
+/* Bootstrap의 .badge(알약 모양)와 이름이 같아 그 스타일을 지우고 글자만 남긴다 */
 .badge {
+  display: inline;
+  padding: 0;
+  border-radius: 0;
+  text-align: left;
+  white-space: normal;
+  line-height: inherit;
   color: var(--text-sub);
   font-size: 15px;
   font-weight: 600;
@@ -107,6 +91,31 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* 마지막 조회 시각 */
+.notice-status {
+  margin: 0;
+  padding-top: 12px;
+  font-size: 14px;
+  color: var(--text-sub);
+  text-align: right;
+}
+.notice-status[hidden] { display: none; }
+/* 불러오는 중: 제목(또는 조회 시각) 앞에 돌아가는 로딩 아이콘 */
+.notice-item.loading .notice-title { color: var(--text-sub); }
+.notice-status.loading::before,
+.notice-item.loading .notice-title::before {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 8px;
+  border: 2px solid #d5deeb;
+  border-top-color: var(--active-text);
+  border-radius: 50%;
+  vertical-align: -0.08em;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 .notice-date {
   font-size: 15px;
   color: var(--text-sub);
@@ -114,6 +123,7 @@
 }
 /* 내용 */
 .notice-desc {
+  margin: 0;
   grid-column: 2;
   font-size: 15px;
   color: var(--text-sub);
