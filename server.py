@@ -1,6 +1,8 @@
-# 로컬 실행용 작은 서버: 정적 파일 제공 + 출처별 최신 공지 수집(/api/notices)
-# 실행: pip install -r requirements.txt → python server.py → http://localhost:5500/notice.html
+# 로컬 실행용 작은 서버: 페이지 제공 + 출처별 최신 공지 수집(/api/notices) + 로그인 · DB API
+# 실행: pip install -r requirements.txt → .env 작성(.env.example 참고) → python server.py → http://localhost:5500
+import os
 import re
+import sys
 import threading
 import time
 from functools import partial
@@ -10,9 +12,21 @@ from urllib.request import urlopen
 
 import instaloader
 from bs4 import BeautifulSoup
+from dotenv import load_dotenv
 from flask import Flask, jsonify
 
-app = Flask(__name__, static_folder='.', static_url_path='')
+import api
+import auth
+import pages
+
+load_dotenv()
+
+# 페이지 · 정적 파일은 pages.py가 공개할 파일만 골라 내보낸다, 로그인은 auth.py, DB API는 api.py
+app = Flask(__name__, static_folder=None)
+app.secret_key = os.environ.get('SECRET_KEY') or sys.exit('.env에 SECRET_KEY가 없습니다. .env.example을 참고하세요')
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+for blueprint in (pages.bp, auth.bp, api.bp):
+    app.register_blueprint(blueprint)
 
 # 인스타그램 조회용 (로그인 없이 공개 계정만). 막히면 재시도하며 기다리지 않고 바로 실패 처리
 insta = instaloader.Instaloader(max_connection_attempts=1, request_timeout=10)

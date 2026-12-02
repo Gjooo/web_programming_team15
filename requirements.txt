@@ -1,3 +1,6 @@
 flask
 beautifulsoup4
 instaloader
+pymysql
+cryptography
+python-dotenv
