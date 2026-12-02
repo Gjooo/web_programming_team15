@@ -98,6 +98,8 @@
 .chip-count { background: none; padding: 0; color: var(--active-text); }
 .chip-task { background: none; border: 1px solid var(--line); }
 .chip-lms { background: none; border: 1px solid var(--active-text); color: var(--active-text); }
+/* 주간: 칸이 넓으니 제목을 줄이지 않고 줄바꿈 (한국어는 낱말 단위로) */
+#days[data-view="week"] .chip { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
 
 @media (max-width: 560px) {
   #days button { min-height: 52px; padding: 5px; }
