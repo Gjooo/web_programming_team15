@@ -4,7 +4,7 @@ const today = new Date();
 today.setHours(0, 0, 0, 0);
 const DAY = 24 * 60 * 60 * 1000;
 const TODO_LIMIT = 6;
-const LMS_TYPE = { assignment: '과제', class: '수업', exam: '시험' };
+const LMS_TYPE = { assignment: '과제', class: '수업', exam: '시험', video: '영상 시청 마감', event: '일정' };
 const SOURCE_NAME = { pr: '홍보센터', college: '단과대' };
 
 let tasks = [];   // 내 할 일 (type: task)
@@ -53,7 +53,7 @@ function renderDue() {
   const due = [
     ...lmsItems
       .map(item => ({ key: item.due.slice(0, 10), title: item.title,
-        detail: item.course + ' · LMS ' + LMS_TYPE[item.type] + ' · ' + item.due.slice(11, 16) }))
+        detail: item.course + ' · LMS ' + LMS_TYPE[item.type] + ' · ' + (item.allDay ? '종일' : item.due.slice(11, 16)) }))
       .filter(item => daysLeft(item.key) >= 0),
     ...tasks
       .filter(item => !item.done && item.date)
@@ -116,7 +116,7 @@ async function loadMine() {
     const { studentId } = await api('GET', '/api/me');
     byId('login-required').hidden = Boolean(studentId);
     if (!studentId) return lists.forEach(id => message(id, '로그인하면 표시됩니다.'));
-    const [items, lms] = await Promise.all([api('GET', '/api/planner'), api('GET', '/api/lms')]);
+    const [items, lms] = await Promise.all([api('GET', '/api/planner'), readFeed(studentId)?.items ?? api('GET', '/api/lms')]);
     tasks = items.filter(item => item.type === 'task');
     events = items.filter(item => item.type === 'event');
     lmsItems = lms;
