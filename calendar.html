@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="css/bootstrap-theme.css" />
   <link rel="stylesheet" href="css/planner.css" />
   <script defer src="scripts/common.js"></script>
+  <script defer src="scripts/vendor/ical-2.2.1.min.js"></script>
+  <script defer src="scripts/lms-feed.js"></script>
   <script defer src="scripts/auth.js"></script>
   <script defer src="scripts/planner.js"></script>
 </head>
@@ -63,6 +65,13 @@
         <a class="btn btn-primary btn-sm" href="/auth/login">u-SAINT로 로그인</a>
       </div>
 
+      <details id="feed-panel" class="mb-3" hidden>
+        <summary>LMS 캘린더 가져오기</summary>
+        <p class="small my-2">LMS 캘린더 → Calendar Feed에서 받은 .ics 파일을 선택하세요. 이 브라우저에 저장되며, 새 파일로 다시 가져오면 이전 LMS 목록을 교체합니다.</p>
+        <label>캘린더 파일 <input type="file" id="feed-file" accept=".ics,text/calendar"></label>
+        <button id="feed-clear" class="btn btn-outline-secondary btn-sm" hidden>가져온 목록 지우기</button>
+        <p id="feed-status" role="status" class="small mt-2"></p>
+      </details>
       <section class="calendar" aria-label="달력">
         <div class="calendar-bar">
           <h2 id="period"></h2>

@@ -2,7 +2,8 @@
 // 캘린더에는 LMS 일정 · 과제(/api/lms)도 함께 보여 준다 (읽기 전용)
 const calendar = document.querySelector('.planner').dataset.page === 'calendar';
 const byId = id => document.getElementById(id);
-const LMS_TYPE = { assignment: '과제', class: '수업', exam: '시험' };
+const LMS_TYPE = { assignment: '과제 마감', class: '수업', exam: '시험', video: '영상 시청 마감', event: '일정' };
+let feedOwner;
 
 let selected = new Date();
 let view = 'month';      // 캘린더 보기: month | week
@@ -18,8 +19,19 @@ async function load() {
   try {
     const { studentId } = await api('GET', '/api/me');
     loggedIn = Boolean(studentId);
+    if (calendar) {
+      feedOwner = studentId;
+      byId('feed-panel').hidden = !loggedIn;
+    }
+    const feed = calendar && loggedIn ? readFeed(studentId) : null;
+    if (calendar) {
+      byId('feed-clear').hidden = !feed;
+      byId('feed-status').textContent = feed
+        ? '내 LMS 일정 ' + feed.items.length + '건' + (feed.skipped ? ' · 반복 규칙 또는 지원하지 않는 항목 ' + feed.skipped + '건 제외' : '')
+        : '현재 시연용 LMS 일정입니다.';
+    }
     [entries, lmsItems] = loggedIn
-      ? await Promise.all([api('GET', '/api/planner'), calendar ? api('GET', '/api/lms') : []])
+      ? await Promise.all([api('GET', '/api/planner'), calendar ? (feed?.items ?? api('GET', '/api/lms')) : []])
       : [[], []];
     loadError = '';
   } catch (error) {
@@ -90,11 +102,21 @@ function renderCalendar() {
     if (view === 'week') {
       // 주간: 제목까지 보여 준다
       mine.forEach(item => button.append(chip(item.title, item.type, item.done)));
-      lms.forEach(item => button.append(chip(item.title, 'lms')));
+      lms.forEach(item => {
+        const label = item.type === 'assignment'
+          ? `과제 마감 · ${item.allDay ? '종일' : item.due.slice(11, 16)} · ${item.title}`
+          : item.title;
+        button.append(chip(label, 'lms'));
+      });
     } else {
       // 월간: 건수만
-      if (mine.length) button.append(chip(mine.length + '건', 'count'));
-      if (lms.length) button.append(chip('LMS ' + lms.length, 'lms'));
+      const tasks = mine.filter(item => item.type === 'task').length;
+      if (tasks) button.append(chip(`할 일 ${tasks}건`, 'task-count'));
+      const events = mine.length - tasks;
+      if (events) button.append(chip(`일정 ${events}건`, 'count'));
+      const assignments = lms.filter(item => item.type === 'assignment').length;
+      if (assignments) button.append(chip(`과제 마감 ${assignments}건`, 'lms'));
+      if (lms.length > assignments) button.append(chip('LMS ' + (lms.length - assignments), 'lms'));
     }
     button.addEventListener('click', () => { selected = date; render(); });
     return button;
@@ -124,7 +146,7 @@ function lmsRow(item) {
   const label = document.createElement('span');
   label.className = 'badge text-bg-light border';
   label.textContent = 'LMS';
-  const title = document.createElement('a');
+  const title = document.createElement(item.url ? 'a' : 'span');
   title.className = 'flex-grow-1 text-reset';
   title.href = item.url;
   title.target = '_blank';
@@ -132,7 +154,7 @@ function lmsRow(item) {
   title.textContent = `[${item.course}] ${item.title}`;
   const detail = document.createElement('small');
   detail.className = 'text-body-secondary';
-  detail.textContent = `${LMS_TYPE[item.type]} · ${item.due.slice(11, 16)}`;
+  detail.textContent = `${LMS_TYPE[item.type]} · ${item.allDay ? '종일' : item.due.slice(11, 16)}`;
   row.append(label, title, detail);
   return row;
 }
@@ -210,6 +232,27 @@ byId('entry').addEventListener('submit', event => {
 });
 
 if (calendar) {
+  byId('feed-file').addEventListener('change', async event => {
+    const input = event.target;
+    const file = input.files[0];
+    if (!feedOwner || !file) return;
+    try {
+      if (file.size > 3 * 1024 * 1024) throw new Error('3MB 이하 파일을 선택하세요.');
+      const feed = parseCanvasFeed(await file.text());
+      if (!feed.items.length && feed.skipped) throw new Error('가져올 수 있는 단일 일정이 없습니다.');
+      localStorage.setItem(feedKey(feedOwner), JSON.stringify(feed));
+      await load();
+    } catch (error) {
+      byId('feed-status').textContent = '가져오기 실패: ' + error.message;
+    } finally {
+      input.value = '';
+    }
+  });
+  byId('feed-clear').addEventListener('click', async () => {
+    if (!feedOwner || !confirm('가져온 LMS 목록을 지우고 시연용 일정으로 돌아갈까요?')) return;
+    localStorage.removeItem(feedKey(feedOwner));
+    await load();
+  });
   // 월간은 한 달, 주간은 한 주씩 이동
   const move = step => {
     selected = view === 'week'
