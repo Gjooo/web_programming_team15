@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>숭실대 올인원</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/bootstrap-theme.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+  <script defer src="scripts/auth.js"></script>
+</head>
+<body>
+  <header class="border-bottom">
+    <nav class="container d-flex align-items-center justify-content-between py-3" aria-label="상단 메뉴">
+      <a class="landing-logo" href="/">숭실대 올인원</a>
+      <a class="link-secondary text-decoration-none" href="https://github.com/Gjooo/web_programming_team15" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 소개 + 로그인: 모바일에서는 로그인 카드가 먼저, 넓은 화면에서는 미리보기가 왼쪽 -->
+    <section class="container py-5">
+      <div class="row g-4">
+        <div class="col-lg-5 order-lg-2">
+          <div class="card h-100">
+            <div class="card-body d-flex flex-column gap-3 p-4">
+              <h1 class="landing-title mb-0">숭실대 공지와 일정을<br />한 화면에</h1>
+              <p class="landing-sources mb-0">
+                <span data-source="pr">홍보센터</span> ·
+                <span data-source="college">단과대</span> ·
+                <span data-source="insta">인스타그램</span> ·
+                <span>LMS</span>
+              </p>
+              <p class="text-body-secondary mb-0">흩어져 있는 학교 공지와 내 일정 · 할 일을 한곳에서 확인하세요.</p>
+              <div class="d-grid gap-2 mt-auto">
+                <!-- 로그인 상태에 따라 scripts/auth.js가 "대시보드로 이동"으로 바꾼다 -->
+                <a class="btn btn-primary btn-lg" id="login-link" href="/auth/login">u-SAINT로 로그인</a>
+                <a class="btn btn-link text-decoration-none" id="guest-link" href="layout.html">로그인 없이 둘러보기</a>
+              </div>
+              <p class="small text-body-secondary text-center mb-0" id="login-note">비밀번호는 숭실대 통합로그인 페이지에서만 입력합니다</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7 order-lg-1">
+          <figure class="landing-preview mb-0">
+            <img class="img-fluid" src="images/preview.webp" width="1280" height="800" alt="공지사항 화면: 홍보센터, 단과대, 인스타그램의 최신 공지를 한 목록으로 보여 준다" />
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 주요 기능: 사이드바 메뉴와 같은 아이콘 · 이름 -->
+    <section class="bg-body-tertiary border-top border-bottom">
+      <div class="container py-5">
+        <h2 class="landing-section-title mb-4">주요 기능</h2>
+        <ul class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3 list-unstyled mb-0">
+          <li class="col">
+            <a class="card h-100 landing-feature" href="layout.html">
+              <div class="card-body">
+                <img src="icons/home.svg" alt="" />
+                <h3>대시보드</h3>
+                <p>오늘 일정과 최신 공지를 한눈에</p>
+              </div>
+            </a>
+          </li>
+          <li class="col">
+            <a class="card h-100 landing-feature" href="calendar.html">
+              <div class="card-body">
+                <img src="icons/calendar.svg" alt="" />
+                <h3>캘린더</h3>
+                <p>월간 일정과 과제 마감</p>
+              </div>
+            </a>
+          </li>
+          <li class="col">
+            <a class="card h-100 landing-feature" href="todo.html">
+              <div class="card-body">
+                <img src="icons/todo.svg" alt="" />
+                <h3>할 일</h3>
+                <p>마감일과 완료 여부 관리</p>
+              </div>
+            </a>
+          </li>
+          <li class="col">
+            <a class="card h-100 landing-feature" href="notice.html">
+              <div class="card-body">
+                <img src="icons/notice.svg" alt="" />
+                <h3>공지사항</h3>
+                <p>출처별 최신 공지 모아보기</p>
+              </div>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container py-4 text-center small text-body-secondary">
+    AI소프트웨어학부 15팀 · 김건주 김민석 김시현 김우중
+  </footer>
+</body>
+</html>
