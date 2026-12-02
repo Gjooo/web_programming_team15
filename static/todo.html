@@ -3,15 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>캘린더 · 숭실대 올인원</title>
+  <title>할 일 · 숭실대 올인원</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/bootstrap-theme.css" />
   <link rel="stylesheet" href="css/planner.css" />
   <script defer src="scripts/common.js"></script>
-  <script defer src="scripts/vendor/ical-2.2.1.min.js"></script>
-  <script defer src="scripts/lms-feed.js"></script>
   <script defer src="scripts/auth.js"></script>
   <script defer src="scripts/planner.js"></script>
 </head>
@@ -31,15 +29,15 @@
       </button>
 
       <nav class="nav">
-        <a href="layout.html" aria-label="대시보드">
+        <a href="dashboard.html" aria-label="대시보드">
           <img src="icons/home.svg" alt="" />
           <span>대시보드</span>
         </a>
-        <a href="calendar.html" class="active" aria-current="page" aria-label="캘린더">
+        <a href="calendar.html" aria-label="캘린더">
           <img src="icons/calendar.svg" alt="" />
           <span>캘린더</span>
         </a>
-        <a href="todo.html" aria-label="할 일">
+        <a href="todo.html" class="active" aria-current="page" aria-label="할 일">
           <img src="icons/todo.svg" alt="" />
           <span>할 일</span>
         </a>
@@ -50,48 +48,35 @@
       </nav>
     </aside>
 
-    <!-- 캘린더: 내 일정(서버 DB) + LMS 일정 · 과제, 월간 / 주간 보기 -->
-    <main class="main planner" data-page="calendar">
+    <!-- 할 일 -->
+    <main class="main planner" data-page="todo">
       <header class="page-header">
-        <h1 class="page-title">캘린더</h1>
-        <div class="btn-group" role="group" aria-label="보기 전환">
-          <button type="button" class="btn btn-outline-secondary btn-sm active" data-view="month" aria-pressed="true">월간</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" data-view="week" aria-pressed="false">주간</button>
-        </div>
+        <h1 class="page-title">할 일</h1>
+        <label class="d-flex align-items-center gap-2 small text-body-secondary">
+          상태
+          <select class="form-select form-select-sm w-auto" id="filter">
+            <option value="all">전체</option>
+            <option value="open">미완료</option>
+            <option value="done">완료</option>
+          </select>
+        </label>
       </header>
 
       <div class="alert alert-light border d-flex flex-wrap align-items-center gap-3 login-required" id="login-required" hidden>
-        <span class="flex-grow-1">로그인하면 내 일정을 저장하고, LMS 일정 · 과제 마감도 함께 볼 수 있습니다.</span>
+        <span class="flex-grow-1">로그인하면 내 할 일을 저장하고 어느 기기에서든 볼 수 있습니다.</span>
         <a class="btn btn-primary btn-sm" href="/auth/login">u-SAINT로 로그인</a>
       </div>
 
-      <details id="feed-panel" class="mb-3" hidden>
-        <summary>LMS 캘린더 가져오기</summary>
-        <p class="small my-2">LMS 캘린더 → Calendar Feed에서 받은 .ics 파일을 선택하세요. 이 브라우저에 저장되며, 새 파일로 다시 가져오면 이전 LMS 목록을 교체합니다.</p>
-        <label>캘린더 파일 <input type="file" id="feed-file" accept=".ics,text/calendar"></label>
-        <button id="feed-clear" class="btn btn-outline-secondary btn-sm" hidden>가져온 목록 지우기</button>
-        <p id="feed-status" role="status" class="small mt-2"></p>
-      </details>
-      <section class="calendar" aria-label="달력">
-        <div class="calendar-bar">
-          <h2 id="period"></h2>
-          <div class="btn-group" role="group" aria-label="기간 이동">
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="prev" aria-label="이전">‹</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="today">오늘</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="next" aria-label="다음">›</button>
-          </div>
-        </div>
-        <div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
-        <div id="days"></div>
-      </section>
-
-      <h2 class="planner-subtitle" id="selection"></h2>
       <form id="entry" class="planner-form">
         <fieldset id="entry-fields">
           <div class="row g-2 align-items-end">
-            <div class="col">
-              <label class="form-label" for="title">일정 이름</label>
+            <div class="col-12 col-sm">
+              <label class="form-label" for="title">할 일 이름</label>
               <input class="form-control" id="title" required maxlength="120" autocomplete="off" />
+            </div>
+            <div class="col col-sm-auto">
+              <label class="form-label" for="due">마감일 (선택)</label>
+              <input class="form-control" type="date" id="due" />
             </div>
             <div class="col-auto">
               <button class="btn btn-primary">추가</button>

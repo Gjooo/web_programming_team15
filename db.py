@@ -1,4 +1,4 @@
-# MySQL 접속: 접속 정보는 .env(MYSQL_*)에서 읽는다. 테이블은 schema.sql 참고
+# MySQL 접속. 접속 정보는 .env의 MYSQL_*, 테이블은 schema.sql 참고
 import os
 from contextlib import closing
 
@@ -27,13 +27,13 @@ def query(sql, args=()):
 
 
 def insert(sql, args=()):
-    """INSERT 후 새 행의 id"""
+    """INSERT하고 새 id 반환"""
     with closing(connect()) as conn, conn.cursor() as cur:
         cur.execute(sql, args)
         return cur.lastrowid
 
 
 def execute(sql, args=()):
-    """UPDATE · DELETE 후 바뀐 행 수"""
+    """UPDATE, DELETE하고 바뀐 행 수 반환"""
     with closing(connect()) as conn, conn.cursor() as cur:
         return cur.execute(sql, args)

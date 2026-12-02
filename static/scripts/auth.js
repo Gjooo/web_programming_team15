@@ -1,5 +1,4 @@
-// 로그인 상태: 서버 세션(/api/me)의 학번을 랜딩 로그인 버튼과 사이드바 프로필에 반영한다
-// 로그인은 /auth/login(숭실대 통합로그인)으로 이동, 로그아웃은 POST /auth/logout
+// 로그인 상태(/api/me)에 맞춰 랜딩 버튼이랑 사이드바 프로필 바꾸기
 (async () => {
   const res = await fetch('/api/me').catch(() => null);
   const { studentId } = res && res.ok ? await res.json() : { studentId: null };
@@ -10,11 +9,11 @@
     location.href = '/';
   }
 
-  // 랜딩: 이미 로그인했으면 대시보드로 가는 버튼과 로그아웃을 보여 준다
+  // 랜딩: 로그인돼 있으면 로그인 버튼 대신 대시보드 이동, 로그아웃
   const loginLink = document.getElementById('login-link');
   if (loginLink && studentId) {
     loginLink.textContent = '대시보드로 이동';
-    loginLink.href = 'layout.html';
+    loginLink.href = 'dashboard.html';
     document.getElementById('guest-link').hidden = true;
     const logoutButton = document.createElement('button');
     logoutButton.type = 'button';
@@ -24,7 +23,7 @@
     document.getElementById('login-note').replaceChildren('학번 ' + studentId + ' 로그인 중 · ', logoutButton);
   }
 
-  // 사이드바 프로필: 로그인 전에는 로그인 버튼, 후에는 학번 + 로그아웃
+  // 사이드바 프로필: 로그인 전엔 로그인 버튼, 후엔 학번이랑 로그아웃
   const profile = document.querySelector('.profile');
   if (profile) {
     document.getElementById('profile-name').textContent = studentId || '로그인';

@@ -1,4 +1,4 @@
-/* ===== 캘린더 · 할 일: 버튼 · 입력칸 · 목록은 Bootstrap, 여기에는 달력과 여백만 ===== */
+/* ===== 캘린더, 할 일 ===== */
 .planner { max-width: 1240px; }
 .planner-subtitle {
   margin: 24px 0 12px;
@@ -51,7 +51,7 @@
   gap: 1px;
   background: var(--line);
 }
-/* 1일 앞 · 말일 뒤 빈칸 */
+/* 달력 앞뒤 빈칸 */
 #days .blank { background: var(--sidebar-bg); }
 #days button {
   min-height: 72px;
@@ -74,7 +74,7 @@
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
-/* 오늘: 선택된 메뉴와 같은 먹색 */
+/* 오늘 */
 #days .today .day-number {
   padding: 0 6px;
   border-radius: var(--radius);
@@ -82,7 +82,7 @@
   color: var(--on-ink);
 }
 
-/* 날짜 칸 안의 항목 표시 */
+/* 날짜 칸 안 항목 */
 .chip {
   display: block;
   max-width: 100%;
@@ -98,7 +98,7 @@
 .chip-count { background: none; padding: 0; color: var(--active-text); }
 .chip-task { background: none; border: 1px solid var(--line); }
 .chip-task-count, .chip-lms { background: none; border: 1px solid var(--active-text); color: var(--active-text); }
-/* 주간: 칸이 넓으니 제목을 줄이지 않고 줄바꿈 (한국어는 낱말 단위로) */
+/* 주간은 칸이 넓어서 제목 안 자르고 줄바꿈 */
 #days[data-view="week"] .chip { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
 
 @media (max-width: 560px) {

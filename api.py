@@ -1,4 +1,4 @@
-# DB API: 캘린더 · 할 일 CRUD (로그인한 학번 것만), LMS 예시 데이터
+# 캘린더, 할 일 CRUD API (로그인한 학번 것만) + LMS 예시 데이터
 from datetime import date
 
 from flask import Blueprint, abort, jsonify, request, session
@@ -16,7 +16,7 @@ def json_error(error):
 
 
 def to_item(row):
-    """DB 행 → planner.js 항목 형식 {id, title, type, date, done}. 마감일 없는 할 일은 date: ''"""
+    """DB 행을 planner.js에서 쓰는 형태로. 마감일 없으면 date는 ''"""
     return {
         'id': row['id'],
         'title': row['title'],
@@ -85,7 +85,7 @@ def create_item():
 @bp.patch('/planner/<int:item_id>')
 @login_required
 def update_item(item_id):
-    """보낸 항목(title, date, done)만 바꾼다"""
+    """보낸 필드만 수정"""
     item = find_item(item_id)
     data = request.get_json(silent=True) or {}
     changes = {}
@@ -100,7 +100,7 @@ def update_item(item_id):
             abort(400, 'done은 true 또는 false여야 합니다')
         changes['done'] = data['done']
     if changes:
-        # 열 이름은 위에서 정한 것만 들어가고, 값은 모두 %s로 넘긴다
+        # 열 이름은 위에서 정한 것만 들어가서 f-string 써도 됨. 값은 %s로
         columns = ', '.join(f'{column} = %s' for column in changes)
         db.execute(
             f'UPDATE planner_items SET {columns} WHERE id = %s AND student_id = %s',
@@ -124,7 +124,7 @@ def delete_item(item_id):
 @bp.get('/lms')
 @login_required
 def lms():
-    """시연용 LMS 일정 · 과제 (schema.sql의 예시 데이터)"""
+    """시연용 LMS 데이터 (schema.sql에 넣어 둔 예시)"""
     rows = db.query('SELECT type, course, title, due_at, url FROM lms_items ORDER BY due_at')
     return jsonify([
         {'type': row['type'], 'course': row['course'], 'title': row['title'],

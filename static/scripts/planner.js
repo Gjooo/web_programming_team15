@@ -1,13 +1,12 @@
-// 캘린더 · 할 일: 로그인한 학번의 일정 · 할 일을 서버 DB(/api/planner)에 저장한다
-// 캘린더에는 LMS 일정 · 과제(/api/lms)도 함께 보여 준다 (읽기 전용)
+// 캘린더, 할 일 페이지 공용. 내 일정이랑 할 일은 서버 DB에 저장
+// 캘린더에는 LMS 일정도 같이 띄움 (수정 불가)
 const calendar = document.querySelector('.planner').dataset.page === 'calendar';
-const byId = id => document.getElementById(id);
 const LMS_TYPE = { assignment: '과제 마감', class: '수업', exam: '시험', video: '영상 시청 마감', event: '일정' };
 let feedOwner;
 
 let selected = new Date();
 let view = 'month';      // 캘린더 보기: month | week
-let entries = [];        // 내 일정 · 할 일 [{id, title, type: 'event' | 'task', date, done}]
+let entries = [];        // 내 일정, 할 일 [{id, title, type: 'event' | 'task', date, done}]
 let lmsItems = [];       // [{type, course, title, due, url}]
 let loggedIn = false;
 let loadError = '';
@@ -42,7 +41,7 @@ async function load() {
   render();
 }
 
-// 서버에 저장한 뒤 다시 그린다. 실패하면 알리고 이전 상태로 그린다
+// 서버에 반영하고 다시 그리기. 실패하면 alert 띄우고 원래대로
 async function change(request) {
   try {
     await request();
@@ -52,7 +51,7 @@ async function change(request) {
   render();
 }
 
-// 캘린더에 보여 줄 날짜들: 월간은 그달 1일~말일, 주간은 선택한 날이 있는 주의 일~토
+// 화면에 그릴 날짜들. 월간은 그달 전체, 주간은 선택한 날이 속한 주(일~토)
 function visibleDays() {
   const year = selected.getFullYear();
   const month = selected.getMonth();
@@ -100,7 +99,7 @@ function renderCalendar() {
     const mine = entriesOn(key);
     const lms = lmsOn(key);
     if (view === 'week') {
-      // 주간: 제목까지 보여 준다
+      // 주간은 제목까지
       mine.forEach(item => button.append(chip(item.title, item.type, item.done)));
       lms.forEach(item => {
         const label = item.type === 'assignment'
@@ -109,7 +108,7 @@ function renderCalendar() {
         button.append(chip(label, 'lms'));
       });
     } else {
-      // 월간: 건수만
+      // 월간은 개수만
       const tasks = mine.filter(item => item.type === 'task').length;
       if (tasks) button.append(chip(`할 일 ${tasks}건`, 'task-count'));
       const events = mine.length - tasks;
@@ -121,7 +120,7 @@ function renderCalendar() {
     button.addEventListener('click', () => { selected = date; render(); });
     return button;
   });
-  // 월간: 1일 앞과 말일 뒤의 빈칸 (주간은 항상 일~토 7칸)
+  // 월간 달력 앞뒤 빈칸 (주간은 항상 7칸이라 없음)
   const blank = () => Object.assign(document.createElement('span'), { className: 'blank' });
   const lead = first.getDay();
   const trail = (7 - ((lead + days.length) % 7)) % 7;
@@ -139,7 +138,7 @@ function emptyRow(text) {
   return row;
 }
 
-// LMS 항목: 읽기 전용, 원본 LMS로 가는 링크
+// LMS 항목은 수정 못 하고 LMS 링크만
 function lmsRow(item) {
   const row = document.createElement('li');
   row.className = 'list-group-item d-flex align-items-center gap-3';
@@ -225,7 +224,7 @@ byId('entry').addEventListener('submit', event => {
   change(async () => {
     entries.push(await api('POST', '/api/planner', body));
     event.target.reset();
-    // 완료 목록을 보고 있었으면 새 할 일이 보이도록 전체로 바꾼다
+    // 완료 필터 보고 있었으면 새 할 일이 안 보이니까 전체로 바꿈
     if (!calendar && byId('filter').value === 'done') byId('filter').value = 'all';
     input.focus();
   });

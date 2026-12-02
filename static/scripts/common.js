@@ -1,6 +1,8 @@
-// 페이지 공통: 서버 API 호출, 날짜 키 (다른 스크립트보다 먼저 불러온다)
+// 여러 페이지에서 같이 쓰는 함수. 다른 스크립트보다 먼저 불러와야 함
 
-// 서버 API 호출. 실패하면 서버가 보낸 error 문구로 Error를 던진다. 204면 null
+const byId = id => document.getElementById(id);
+
+// API 호출. 실패하면 서버가 준 에러 메시지로 throw, 204면 null
 async function api(method, path, body) {
   const res = await fetch(path, {
     method,
@@ -14,13 +16,13 @@ async function api(method, path, body) {
   return res.status === 204 ? null : res.json();
 }
 
-// Date → 'YYYY-MM-DD' (브라우저 시간대 기준 날짜)
+// Date를 'YYYY-MM-DD'로 (브라우저 시간대 기준)
 function dateKey(date) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
     .map(n => String(n).padStart(2, '0')).join('-');
 }
 
-// 'YYYY-MM-DD' → 그날 0시 Date (new Date('YYYY-MM-DD')는 UTC로 읽혀 하루 밀릴 수 있다)
+// 'YYYY-MM-DD'를 그날 0시 Date로. new Date('YYYY-MM-DD')는 UTC로 읽어서 하루 밀릴 수 있음
 function parseKey(key) {
   const [year, month, day] = key.split('-').map(Number);
   return new Date(year, month - 1, day);

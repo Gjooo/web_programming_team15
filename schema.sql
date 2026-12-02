@@ -1,14 +1,14 @@
--- 15팀 MySQL 테이블. 다시 실행해도 된다 (테이블은 있으면 두고, LMS 예시 데이터만 새로 넣음)
+-- 15팀 MySQL 테이블. 여러 번 실행해도 됨 (있는 테이블은 그대로, LMS 예시 데이터만 다시 넣음)
 -- 실행: mysql -u team15 -p team15 < schema.sql
 
--- 숭실대 통합로그인으로 들어온 학번
+-- 통합로그인으로 들어온 학번
 CREATE TABLE IF NOT EXISTS users (
   student_id    VARCHAR(20) PRIMARY KEY,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   last_login_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) DEFAULT CHARSET = utf8mb4;
 
--- 캘린더 일정(event)과 할 일(task). 학번별로 저장, 할 일은 마감일이 없을 수 있음
+-- 캘린더 일정(event)과 할 일(task). 할 일은 마감일 없어도 됨
 CREATE TABLE IF NOT EXISTS planner_items (
   id         INT AUTO_INCREMENT PRIMARY KEY,
   student_id VARCHAR(20) NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS planner_items (
   INDEX (student_id, due_date)
 ) DEFAULT CHARSET = utf8mb4;
 
--- 공지 캐시: 출처별 최신 공지 1개 (server.py가 가져올 때마다 갱신, 서버를 다시 켜면 여기서 읽음)
+-- 출처별 최신 공지 1개씩. 가져올 때마다 갱신, 서버 다시 켤 때 여기서 읽음
 CREATE TABLE IF NOT EXISTS notices (
   source      VARCHAR(50) PRIMARY KEY,
   title       TEXT NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS notices (
   fetched_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) DEFAULT CHARSET = utf8mb4;
 
--- LMS 일정 · 과제: 실제 LMS 연동이 아닌 시연용 예시 데이터 (시각은 한국 시간)
+-- LMS 일정, 과제. 실제 연동 아니고 시연용 예시 (시각은 한국 시간)
 CREATE TABLE IF NOT EXISTS lms_items (
   id     INT AUTO_INCREMENT PRIMARY KEY,
   type   ENUM('assignment', 'class', 'exam') NOT NULL,
