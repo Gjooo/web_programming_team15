@@ -35,6 +35,22 @@
   --bs-btn-active-border-color: #000000;
   --bs-btn-focus-shadow-rgb: 26, 75, 155;
   --bs-btn-font-weight: 600;
+  --bs-btn-disabled-color: var(--on-ink);
+  --bs-btn-disabled-bg: var(--ink);
+  --bs-btn-disabled-border-color: var(--ink);
+}
+
+/* 보조 버튼(보기 전환 · 기간 이동 · 삭제): 1px 선, 선택되면 먹색 */
+.btn-outline-secondary {
+  --bs-btn-color: var(--text);
+  --bs-btn-border-color: var(--line);
+  --bs-btn-hover-color: var(--text);
+  --bs-btn-hover-bg: var(--hover-bg);
+  --bs-btn-hover-border-color: var(--line);
+  --bs-btn-active-color: var(--on-ink);
+  --bs-btn-active-bg: var(--ink);
+  --bs-btn-active-border-color: var(--ink);
+  --bs-btn-focus-shadow-rgb: 26, 75, 155;
 }
 
 /* 큰 버튼: 사이드바 메뉴 항목과 같은 44px 높이 */
@@ -43,7 +59,24 @@
   --bs-btn-font-size: 17px;
 }
 
+/* 카드: 1px 선 + 공통 모서리, 제목 줄은 배경 없이 선만 */
 .card {
   --bs-card-border-color: var(--line);
   --bs-card-border-radius: var(--radius);
+  --bs-card-cap-bg: transparent;
+  --bs-card-cap-padding-y: 12px;
+}
+
+.list-group { --bs-list-group-border-color: var(--line); }
+
+/* 입력칸 · 선택칸 · 체크박스: 포커스는 파랑, 체크는 먹색 */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--active-text);
+  box-shadow: 0 0 0 0.2rem rgba(26, 75, 155, 0.2);
+}
+.form-check-input:checked {
+  background-color: var(--ink);
+  border-color: var(--ink);
 }
