@@ -3,10 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>할 일</title>
+  <title>할 일 · 숭실대 올인원</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
   <link rel="stylesheet" href="css/layout.css" />
-  <link rel="stylesheet" href="css/planner.css">
+  <link rel="stylesheet" href="css/bootstrap-theme.css" />
+  <link rel="stylesheet" href="css/planner.css" />
+  <script defer src="scripts/common.js"></script>
+  <script defer src="scripts/auth.js"></script>
   <script defer src="scripts/planner.js"></script>
 </head>
 <body>
@@ -41,21 +45,46 @@
           <img src="icons/notice.svg" alt="" />
           <span>공지사항</span>
         </a>
-        <a href="settings.html" aria-label="설정">
-          <img src="icons/settings.svg" alt="" />
-          <span>설정</span>
-        </a>
       </nav>
     </aside>
 
-    <!-- 메인 영역: 페이지별 내용이 들어갈 자리 -->
+    <!-- 할 일: 내 할 일(서버 DB), 마감일 · 완료 상태 -->
     <main class="main planner" data-page="todo">
-      <h1>할 일</h1>
-      <label>상태 <select id="filter"><option value="all">전체</option><option value="open">미완료</option><option value="done">완료</option></select></label>
-      <form id="entry"><label>할 일 이름<input id="title" required maxlength="120" autocomplete="off"></label>
-      <label>마감일 (선택)<input type="date" id="due"></label>
-      <button class="primary">추가</button></form>
-      <ul id="items" aria-live="polite"></ul>
+      <header class="page-header">
+        <h1 class="page-title">할 일</h1>
+        <label class="d-flex align-items-center gap-2 small text-body-secondary">
+          상태
+          <select class="form-select form-select-sm w-auto" id="filter">
+            <option value="all">전체</option>
+            <option value="open">미완료</option>
+            <option value="done">완료</option>
+          </select>
+        </label>
+      </header>
+
+      <div class="alert alert-light border d-flex flex-wrap align-items-center gap-3 login-required" id="login-required" hidden>
+        <span class="flex-grow-1">로그인하면 내 할 일을 저장하고 어느 기기에서든 볼 수 있습니다.</span>
+        <a class="btn btn-primary btn-sm" href="/auth/login">u-SAINT로 로그인</a>
+      </div>
+
+      <form id="entry" class="planner-form">
+        <fieldset id="entry-fields">
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-sm">
+              <label class="form-label" for="title">할 일 이름</label>
+              <input class="form-control" id="title" required maxlength="120" autocomplete="off" />
+            </div>
+            <div class="col col-sm-auto">
+              <label class="form-label" for="due">마감일 (선택)</label>
+              <input class="form-control" type="date" id="due" />
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-primary">추가</button>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+      <ul class="list-group" id="items" aria-live="polite"></ul>
     </main>
   </div>
 </body>
