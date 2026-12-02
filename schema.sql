@@ -21,6 +21,16 @@ CREATE TABLE IF NOT EXISTS planner_items (
   INDEX (student_id, due_date)
 ) DEFAULT CHARSET = utf8mb4;
 
+-- 공지 캐시: 출처별 최신 공지 1개 (server.py가 가져올 때마다 갱신, 서버를 다시 켜면 여기서 읽음)
+CREATE TABLE IF NOT EXISTS notices (
+  source      VARCHAR(50) PRIMARY KEY,
+  title       TEXT NOT NULL,
+  url         TEXT NOT NULL,
+  posted      VARCHAR(20) NOT NULL,
+  description TEXT NOT NULL,
+  fetched_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) DEFAULT CHARSET = utf8mb4;
+
 -- LMS 일정 · 과제: 실제 LMS 연동이 아닌 시연용 예시 데이터 (시각은 한국 시간)
 CREATE TABLE IF NOT EXISTS lms_items (
   id     INT AUTO_INCREMENT PRIMARY KEY,

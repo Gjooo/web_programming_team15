@@ -33,20 +33,32 @@ HTML 파일을 직접 열지 말고 반드시 서버로 엽니다. 학교 통합
 
 **PyCharm:** 레포 폴더를 열고 Python 인터프리터를 `.venv`로 지정한 뒤 `server.py`를 실행합니다.
 
+## 페이지
+
+| 페이지 | 로그인 전 | 로그인 후 |
+|---|---|---|
+| 랜딩 `index.html` | 소개, u-SAINT 로그인, 둘러보기 | "대시보드로 이동", 로그아웃 |
+| 대시보드 `layout.html` | 최신 공지 | + 마감 임박(LMS · 할 일, 7일 이내), 미완료 할 일(체크하면 완료), 이번 주 일정 |
+| 캘린더 `calendar.html` | 빈 달력 | 월간 / 주간 보기, 날짜별 일정 추가 · 삭제, 할 일 마감 · LMS 일정 함께 표시 |
+| 할 일 `todo.html` | — | 추가 · 완료 · 삭제, 마감일, 상태 필터 |
+| 공지사항 `notice.html` | 출처별 최신 공지, 출처별 원본(iframe), 제목 검색 | 같음 |
+
 ## 파일 구조
 
 | 파일 | 역할 |
 |---|---|
-| `index.html` | 랜딩 (Bootstrap) |
-| `layout.html` · `calendar.html` · `todo.html` · `notice.html` | 대시보드 · 캘린더 · 할 일 · 공지사항 |
-| `css/layout.css` | 디자인 값(색 · 모서리 · 폰트)과 사이드바 |
+| `index.html` · `layout.html` · `calendar.html` · `todo.html` · `notice.html` | 랜딩 · 대시보드 · 캘린더 · 할 일 · 공지사항 |
+| `css/layout.css` | 디자인 값(색 · 모서리 · 폰트), 사이드바, 페이지 제목 줄 |
 | `css/bootstrap-theme.css` | Bootstrap 기본값을 `layout.css`의 디자인 값으로 맞춤 |
+| `css/landing.css` · `dashboard.css` · `planner.css` · `notice.css` | 페이지별 (Bootstrap으로 안 되는 부분만) |
+| `scripts/common.js` | 서버 API 호출, 날짜 처리 |
 | `scripts/auth.js` | 로그인 상태를 랜딩 버튼 · 사이드바 프로필에 반영 |
-| `server.py` | Flask 앱, 공지 수집 |
+| `scripts/dashboard.js` · `planner.js` · `notice.js` | 대시보드 · 캘린더와 할 일 · 공지사항 |
+| `server.py` | Flask 앱, 공지 수집 (가져온 공지는 MySQL에 저장, 서버를 다시 켜면 저장된 공지부터 보여 줌) |
 | `pages.py` | 페이지 · 정적 파일 제공 (루트 `*.html`과 `css` · `scripts` · `icons` · `images` 폴더만 공개) |
 | `auth.py` | 숭실대 통합로그인 |
 | `api.py` | 일정 · 할 일 CRUD, LMS 예시 데이터 |
-| `db.py` · `schema.sql` | MySQL 접속 · 테이블 |
+| `db.py` · `schema.sql` | MySQL 접속 · 테이블 (`users`, `planner_items`, `notices`, `lms_items`) |
 
 ## API
 

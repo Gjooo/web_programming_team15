@@ -17,6 +17,7 @@ from flask import Flask, jsonify
 
 import api
 import auth
+import db
 import pages
 
 load_dotenv()
@@ -97,6 +98,26 @@ checked = None
 lock = threading.Lock()
 
 
+def save_cache():
+    """가져온 공지를 MySQL에 저장한다 (서버를 다시 켜도 이전 결과를 바로 보여 주도록)"""
+    for source, notice in cache.items():
+        db.execute(
+            'INSERT INTO notices (source, title, url, posted, description) VALUES (%s, %s, %s, %s, %s) AS new '
+            'ON DUPLICATE KEY UPDATE title = new.title, url = new.url, posted = new.posted, '
+            'description = new.description, fetched_at = CURRENT_TIMESTAMP',
+            (source, notice['title'], notice['url'], notice['date'], notice['desc']),
+        )
+
+
+def load_saved():
+    """서버를 켤 때 MySQL에 저장해 둔 공지로 캐시를 채운다"""
+    for row in db.query('SELECT source, title, url, posted, description FROM notices'):
+        if row['source'] in SOURCES:
+            cache[row['source']] = {
+                'title': row['title'], 'url': row['url'], 'date': row['posted'], 'desc': row['description'],
+            }
+
+
 def refresh():
     """모든 출처를 차례로 다시 가져온다 (인스타그램은 한꺼번에 조회하면 막힌다)"""
     global checked
@@ -108,6 +129,7 @@ def refresh():
                 # 사이트가 죽거나 구조가 바뀌거나 조회가 막히면 이전 결과를 그대로 둔다
                 pass
         checked = time.time()
+        save_cache()
     finally:
         lock.release()
 
@@ -130,5 +152,6 @@ def notices():
 
 
 if __name__ == '__main__':
+    load_saved()
     start_refresh()
     app.run(port=5500)
