@@ -1,10 +1,8 @@
 // 대시보드: 로그인했으면 마감 임박 · 할 일 · 이번 주 일정(서버 DB), 누구나 최신 공지
-const byId = id => document.getElementById(id);
 const today = new Date();
 today.setHours(0, 0, 0, 0);
 const DAY = 24 * 60 * 60 * 1000;
 const TODO_LIMIT = 6;
-const LMS_TYPE = { assignment: '과제', class: '수업', exam: '시험' };
 const SOURCE_NAME = { pr: '홍보센터', college: '단과대' };
 
 let tasks = [];   // 내 할 일 (type: task)

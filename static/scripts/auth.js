@@ -14,7 +14,7 @@
   const loginLink = document.getElementById('login-link');
   if (loginLink && studentId) {
     loginLink.textContent = '대시보드로 이동';
-    loginLink.href = 'layout.html';
+    loginLink.href = 'dashboard.html';
     document.getElementById('guest-link').hidden = true;
     const logoutButton = document.createElement('button');
     logoutButton.type = 'button';

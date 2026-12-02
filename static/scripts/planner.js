@@ -1,8 +1,6 @@
 // 캘린더 · 할 일: 로그인한 학번의 일정 · 할 일을 서버 DB(/api/planner)에 저장한다
 // 캘린더에는 LMS 일정 · 과제(/api/lms)도 함께 보여 준다 (읽기 전용)
 const calendar = document.querySelector('.planner').dataset.page === 'calendar';
-const byId = id => document.getElementById(id);
-const LMS_TYPE = { assignment: '과제', class: '수업', exam: '시험' };
 
 let selected = new Date();
 let view = 'month';      // 캘린더 보기: month | week

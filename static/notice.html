@@ -27,7 +27,7 @@
       </button>
 
       <nav class="nav">
-        <a href="layout.html">
+        <a href="dashboard.html">
           <img src="icons/home.svg" alt="" />
           <span>대시보드</span>
         </a>
@@ -68,7 +68,7 @@
         </div>
 
         <!-- 전체 공지 모음: 출처마다 가장 최신 공지 하나씩 (인스타는 계정마다 하나) -->
-        <!-- 각 항목은 scripts/notice.js가 server.py의 /api/notices 응답에서 data-source가 같은 공지로 채운다. loading은 채워지면 빠진다 -->
+        <!-- 각 항목은 scripts/notice.js가 notices.py의 /api/notices 응답에서 data-source가 같은 공지로 채운다. loading은 채워지면 빠진다 -->
         <!-- 마지막 조회 시각, 새로 가져오는 중인지 표시 -->
         <p class="notice-status loading" id="notice-status">가져오는 중</p>
         <ul class="notice-list" id="notice-list">

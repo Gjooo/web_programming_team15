@@ -1,5 +1,10 @@
 // 페이지 공통: 서버 API 호출, 날짜 키 (다른 스크립트보다 먼저 불러온다)
 
+const byId = id => document.getElementById(id);
+
+// LMS 항목 종류 → 화면에 보일 이름
+const LMS_TYPE = { assignment: '과제', class: '수업', exam: '시험' };
+
 // 서버 API 호출. 실패하면 서버가 보낸 error 문구로 Error를 던진다. 204면 null
 async function api(method, path, body) {
   const res = await fetch(path, {

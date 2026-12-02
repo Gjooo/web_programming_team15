@@ -34,7 +34,7 @@ tabs.forEach(tab => tab.addEventListener('click', () => {
   fitPrFrame();
 }));
 
-// 전체 탭: 서버(server.py)가 보관 중인 출처별 최신 공지로 각 항목을 채운다
+// 전체 탭: 서버(notices.py)가 보관 중인 출처별 최신 공지로 각 항목을 채운다
 function showNotices(data) {
   const time = data.checked &&
     new Date(data.checked * 1000).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });

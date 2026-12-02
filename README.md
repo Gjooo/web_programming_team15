@@ -8,7 +8,7 @@
 
 ## 실행
 
-HTML 파일을 직접 열지 말고 반드시 서버로 엽니다. 학교 통합로그인이 `http://localhost:5500`으로 돌아오기 때문에 포트도 바꾸지 않습니다.
+`static/`의 HTML 파일을 직접 열지 말고 반드시 서버로 엽니다. 학교 통합로그인이 `http://localhost:5500`으로 돌아오기 때문에 포트도 바꾸지 않습니다.
 
 1. **MySQL 설치 · 실행**
    - Mac: `brew install mysql` → `brew services start mysql`
@@ -38,7 +38,7 @@ HTML 파일을 직접 열지 말고 반드시 서버로 엽니다. 학교 통합
 | 페이지 | 로그인 전 | 로그인 후 |
 |---|---|---|
 | 랜딩 `index.html` | 소개, u-SAINT 로그인, 둘러보기 | "대시보드로 이동", 로그아웃 |
-| 대시보드 `layout.html` | 최신 공지 | + 마감 임박(LMS · 할 일, 7일 이내), 미완료 할 일(체크하면 완료), 이번 주 일정 |
+| 대시보드 `dashboard.html` | 최신 공지 | + 마감 임박(LMS · 할 일, 7일 이내), 미완료 할 일(체크하면 완료), 이번 주 일정 |
 | 캘린더 `calendar.html` | 빈 달력 | 월간 / 주간 보기, 날짜별 일정 추가 · 삭제, 할 일 마감 · LMS 일정 함께 표시 |
 | 할 일 `todo.html` | — | 추가 · 완료 · 삭제, 마감일, 상태 필터 |
 | 공지사항 `notice.html` | 출처별 최신 공지, 출처별 원본(iframe), 제목 검색 | 같음 |
@@ -47,15 +47,16 @@ HTML 파일을 직접 열지 말고 반드시 서버로 엽니다. 학교 통합
 
 | 파일 | 역할 |
 |---|---|
-| `index.html` · `layout.html` · `calendar.html` · `todo.html` · `notice.html` | 랜딩 · 대시보드 · 캘린더 · 할 일 · 공지사항 |
-| `css/layout.css` | 디자인 값(색 · 모서리 · 폰트), 사이드바, 페이지 제목 줄 |
-| `css/bootstrap-theme.css` | Bootstrap 기본값을 `layout.css`의 디자인 값으로 맞춤 |
-| `css/landing.css` · `dashboard.css` · `planner.css` · `notice.css` | 페이지별 (Bootstrap으로 안 되는 부분만) |
-| `scripts/common.js` | 서버 API 호출, 날짜 처리 |
-| `scripts/auth.js` | 로그인 상태를 랜딩 버튼 · 사이드바 프로필에 반영 |
-| `scripts/dashboard.js` · `planner.js` · `notice.js` | 대시보드 · 캘린더와 할 일 · 공지사항 |
-| `server.py` | Flask 앱, 공지 수집 (가져온 공지는 MySQL에 저장, 서버를 다시 켜면 저장된 공지부터 보여 줌) |
-| `pages.py` | 페이지 · 정적 파일 제공 (루트 `*.html`과 `css` · `scripts` · `icons` · `images` 폴더만 공개) |
+| `static/` | 화면 파일 전부. 서버가 이 폴더를 주소 그대로 내보낸다 (`static/dashboard.html` → `/dashboard.html`) |
+| `static/index.html` · `dashboard.html` · `calendar.html` · `todo.html` · `notice.html` | 랜딩 · 대시보드 · 캘린더 · 할 일 · 공지사항 |
+| `static/css/layout.css` | 디자인 값(색 · 모서리 · 폰트), 사이드바, 페이지 제목 줄 |
+| `static/css/bootstrap-theme.css` | Bootstrap 기본값을 `layout.css`의 디자인 값으로 맞춤 |
+| `static/css/landing.css` · `dashboard.css` · `planner.css` · `notice.css` | 페이지별 (Bootstrap으로 안 되는 부분만) |
+| `static/scripts/common.js` | 서버 API 호출, 날짜 처리 등 여러 페이지가 함께 쓰는 함수 |
+| `static/scripts/auth.js` | 로그인 상태를 랜딩 버튼 · 사이드바 프로필에 반영 |
+| `static/scripts/dashboard.js` · `planner.js` · `notice.js` | 대시보드 · 캘린더와 할 일 · 공지사항 |
+| `server.py` | Flask 앱, 실행 진입점, `static/` 폴더 제공 (폴더 밖 파일은 열리지 않음) |
+| `notices.py` | 공지 수집 (가져온 공지는 MySQL에 저장, 서버를 다시 켜면 저장된 공지부터 보여 줌) |
 | `auth.py` | 숭실대 통합로그인 |
 | `api.py` | 일정 · 할 일 CRUD, LMS 예시 데이터 |
 | `db.py` · `schema.sql` | MySQL 접속 · 테이블 (`users`, `planner_items`, `notices`, `lms_items`) |
@@ -64,7 +65,7 @@ HTML 파일을 직접 열지 말고 반드시 서버로 엽니다. 학교 통합
 
 | 메서드 · 경로 | 로그인 | 설명 |
 |---|---|---|
-| `GET /auth/login` | — | 숭실대 통합로그인으로 이동. 로그인하면 `/layout.html`로 돌아온다 |
+| `GET /auth/login` | — | 숭실대 통합로그인으로 이동. 로그인하면 `/dashboard.html`로 돌아온다 |
 | `POST /auth/logout` | — | 로그아웃 |
 | `GET /api/me` | — | `{"studentId": "학번"}`, 로그인 전에는 `{"studentId": null}` |
 | `GET /api/notices` | — | 출처별 최신 공지 `{refreshing, checked, notices}` |

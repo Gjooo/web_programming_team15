@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS planner_items (
   INDEX (student_id, due_date)
 ) DEFAULT CHARSET = utf8mb4;
 
--- 공지 캐시: 출처별 최신 공지 1개 (server.py가 가져올 때마다 갱신, 서버를 다시 켜면 여기서 읽음)
+-- 공지 캐시: 출처별 최신 공지 1개 (notices.py가 가져올 때마다 갱신, 서버를 다시 켜면 여기서 읽음)
 CREATE TABLE IF NOT EXISTS notices (
   source      VARCHAR(50) PRIMARY KEY,
   title       TEXT NOT NULL,

@@ -56,7 +56,7 @@ def callback():
     )
     session.clear()
     session['student_id'] = student_id
-    return redirect('/layout.html')
+    return redirect('/dashboard.html')
 
 
 @bp.post('/auth/logout')
