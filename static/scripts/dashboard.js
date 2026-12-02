@@ -1,8 +1,9 @@
-// 대시보드: 로그인했으면 마감 임박 · 할 일 · 이번 주 일정(서버 DB), 누구나 최신 공지
+// 대시보드. 최신 공지는 누구나, 나머지 카드는 로그인해야 보임
 const today = new Date();
 today.setHours(0, 0, 0, 0);
 const DAY = 24 * 60 * 60 * 1000;
 const TODO_LIMIT = 6;
+const LMS_TYPE = { assignment: '과제', class: '수업', exam: '시험', video: '영상 시청 마감', event: '일정' };
 const SOURCE_NAME = { pr: '홍보센터', college: '단과대' };
 
 let tasks = [];   // 내 할 일 (type: task)
@@ -14,7 +15,7 @@ byId('today').textContent = today.toLocaleDateString('ko-KR', { month: 'long', d
 const daysLeft = key => Math.round((parseKey(key) - today) / DAY);
 const shortDate = key => (parseKey(key).getMonth() + 1) + '/' + parseKey(key).getDate();
 
-// 목록 한 줄: 제목과 아래 작은 설명, 앞에 붙일 요소(배지 · 체크박스)
+// 목록 한 줄. lead는 앞에 붙는 배지나 체크박스
 function row(title, detail, lead) {
   const li = document.createElement('li');
   li.className = 'list-group-item d-flex align-items-center gap-3';
@@ -46,12 +47,12 @@ function ddayBadge(days) {
   return badge;
 }
 
-// 마감 임박: 7일 안에 마감인 LMS 과제 · 시험과 내 미완료 할 일 (기한이 지난 할 일 포함)
+// 마감 임박: 7일 안에 마감인 LMS 항목 + 안 끝낸 할 일 (기한 지난 할 일도 포함)
 function renderDue() {
   const due = [
     ...lmsItems
       .map(item => ({ key: item.due.slice(0, 10), title: item.title,
-        detail: item.course + ' · LMS ' + LMS_TYPE[item.type] + ' · ' + item.due.slice(11, 16) }))
+        detail: item.course + ' · LMS ' + LMS_TYPE[item.type] + ' · ' + (item.allDay ? '종일' : item.due.slice(11, 16)) }))
       .filter(item => daysLeft(item.key) >= 0),
     ...tasks
       .filter(item => !item.done && item.date)
@@ -62,7 +63,7 @@ function renderDue() {
   byId('due-list').replaceChildren(...due.map(item => row(item.title, item.detail, ddayBadge(daysLeft(item.key)))));
 }
 
-// 할 일: 미완료만, 마감일 빠른 순 (마감일 없는 것은 뒤로). 체크하면 완료로 저장
+// 안 끝낸 할 일만 마감 빠른 순으로, 마감일 없는 건 맨 뒤. 체크하면 완료 처리
 function renderTodo() {
   const open = tasks.filter(item => !item.done)
     .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
@@ -114,7 +115,7 @@ async function loadMine() {
     const { studentId } = await api('GET', '/api/me');
     byId('login-required').hidden = Boolean(studentId);
     if (!studentId) return lists.forEach(id => message(id, '로그인하면 표시됩니다.'));
-    const [items, lms] = await Promise.all([api('GET', '/api/planner'), api('GET', '/api/lms')]);
+    const [items, lms] = await Promise.all([api('GET', '/api/planner'), readFeed(studentId)?.items ?? api('GET', '/api/lms')]);
     tasks = items.filter(item => item.type === 'task');
     events = items.filter(item => item.type === 'event');
     lmsItems = lms;
@@ -126,7 +127,7 @@ async function loadMine() {
   }
 }
 
-// 최신 공지: 출처별 최신 글을 날짜 최신순으로. 서버가 아직 가져오는 중이면 2초마다 다시 확인
+// 출처별 최신 공지를 날짜순으로. 서버가 아직 가져오는 중이면 2초 뒤에 다시
 async function loadNotices() {
   try {
     const data = await api('GET', '/api/notices');

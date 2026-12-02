@@ -1,5 +1,5 @@
 /* ===== 공지사항 페이지 ===== */
-/* 제목 줄 · 아이콘 버튼(.page-header, .page-title, .icon-btn)은 layout.css 공통 */
+/* 제목 줄, 아이콘 버튼은 layout.css에 있음 */
 
 /* 검색 */
 .search { display: flex; align-items: center; gap: 6px; }
@@ -47,9 +47,9 @@
 .tab.active[data-tab="college"] { border-bottom-color: var(--src-college); }
 .tab.active[data-tab="insta"] { border-bottom-color: var(--src-insta); }
 
-/* 전체 탭: 공지 목록 */
+/* 전체 탭 목록 */
 .notice-list { list-style: none; margin: 0; padding: 0; }
-/* 첫 줄: 종류, 제목, 날짜 / 둘째 줄: 내용 (제목 열에 맞춤) */
+/* 첫 줄은 종류, 제목, 날짜, 둘째 줄은 내용 */
 .notice-item {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr) auto;
@@ -61,7 +61,7 @@
 }
 .notice-item:hover { background: var(--sidebar-bg); }
 .notice-item[hidden] { display: none; }
-/* Bootstrap의 .badge(알약 모양)와 이름이 같아 그 스타일을 지우고 글자만 남긴다 */
+/* Bootstrap .badge랑 클래스 이름이 겹쳐서 그쪽 스타일 지움 */
 .badge {
   display: inline;
   padding: 0;
@@ -100,7 +100,7 @@
   text-align: right;
 }
 .notice-status[hidden] { display: none; }
-/* 불러오는 중: 제목(또는 조회 시각) 앞에 돌아가는 로딩 아이콘 */
+/* 불러오는 중이면 앞에 로딩 아이콘 */
 .notice-item.loading .notice-title { color: var(--text-sub); }
 .notice-status.loading::before,
 .notice-item.loading .notice-title::before {

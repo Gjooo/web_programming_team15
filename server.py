@@ -1,5 +1,5 @@
-# 로컬 실행용 작은 서버: 페이지 제공 + 출처별 최신 공지 수집(/api/notices) + 로그인 · DB API
-# 실행: pip install -r requirements.txt → .env 작성(.env.example 참고) → python server.py → http://localhost:5500
+# 서버 실행 파일. python server.py 후 http://localhost:5500
+# 처음이면 README 보고 MySQL, .env부터 설정
 import os
 import sys
 
@@ -12,8 +12,8 @@ import notices
 
 load_dotenv()
 
-# 페이지 · 정적 파일은 static/ 폴더를 주소 그대로 내보낸다(/dashboard.html, /css/layout.css).
-# 폴더 밖 파일(server.py, .env)은 열리지 않는다. 공지 수집은 notices.py, 로그인은 auth.py, DB API는 api.py
+# static/ 폴더를 주소 그대로 제공 (/dashboard.html, /css/layout.css ...)
+# 폴더 밖 파일(server.py, .env 등)은 안 열림
 app = Flask(__name__, static_url_path='')
 app.secret_key = os.environ.get('SECRET_KEY') or sys.exit('.env에 SECRET_KEY가 없습니다. .env.example을 참고하세요')
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'

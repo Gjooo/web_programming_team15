@@ -3,7 +3,7 @@
   --sidebar-bg: #f7f8fa;
   --main-bg: #ffffff;
 
-  /* 텍스트 (아이콘 색은 icons/*.svg 파일 안에 지정) */
+  /* 글자색 (아이콘 색은 svg 파일 안에서 바꿔야 함) */
   --text: #1c1f26;
   --text-sub: #6a7180;
 
@@ -18,16 +18,16 @@
   /* 아바타 */
   --avatar-bg: #4b5260;
 
-  /* 선택된 메뉴: 먹색 바탕에 흰 글씨 */
+  /* 선택된 메뉴 */
   --ink: #1c1f26;
   --on-ink: #ffffff;
 
-  /* 공지 출처별 색 (탭 밑줄, 목록 표시에 같이 사용) */
+  /* 공지 출처별 색 (탭 밑줄, 목록에서 씀) */
   --src-pr: #1a4b9b;
   --src-college: #1f7a4d;
   --src-insta: #c2337a;
 
-  /* 모서리는 한 가지 값만 사용 */
+  /* 모서리 값은 하나로 통일 */
   --radius: 6px;
 
   --sidebar-width: 232px;
@@ -142,15 +142,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* 아이콘 색은 SVG 안에 고정이라 필터로 흰색 처리 */
 .nav a.active img { filter: brightness(0) invert(1); }
 
-/* ===== 메인 영역 (페이지별 내용이 들어갈 자리) ===== */
+/* ===== 메인 영역 ===== */
 .main {
   flex: 1;
   min-width: 0;
   padding: 28px 40px 32px;
 }
 
-/* ===== 페이지 공통: 제목 줄, 아이콘 버튼 =====
-   Bootstrap 기본 스타일(h1 여백 · 크기 등)보다 이 규격이 우선한다 */
+/* ===== 페이지 제목 줄, 아이콘 버튼 =====
+   Bootstrap h1 기본 여백, 크기를 덮어씀 */
 .page-header {
   display: flex;
   align-items: center;
@@ -180,7 +180,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .icon-btn:hover { background: var(--hover-bg); }
 .icon-btn img { width: 18px; height: 18px; }
 
-/* 로그인이 필요한 영역 안내: Bootstrap .d-flex(!important)보다 hidden이 이기도록 */
+/* .d-flex가 !important라 hidden이 안 먹어서 */
 .login-required[hidden] { display: none !important; }
 
 /* ===== 반응형 ===== */

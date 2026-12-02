@@ -1,4 +1,4 @@
-/* ===== 대시보드: 배치는 Bootstrap 그리드 · 카드 · 목록 ===== */
+/* ===== 대시보드 ===== */
 .dashboard-today {
   font-size: 15px;
   color: var(--text-sub);
@@ -12,7 +12,7 @@
   padding: 12px 16px;
   font-size: 15px;
 }
-/* 줄임표(text-truncate)가 flex 안에서 동작하도록 */
+/* flex 안에서도 text-truncate 되게 */
 .min-w-0 { min-width: 0; }
 
 .dday {
@@ -21,7 +21,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 최신 공지: 공지사항 목록과 같은 출처 색 */
+/* 최신 공지 출처 색 (공지사항 페이지랑 같게) */
 .notice-source {
   flex-shrink: 0;
   width: 128px;

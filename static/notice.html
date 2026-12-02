@@ -46,7 +46,7 @@
       </nav>
     </aside>
 
-    <!-- 메인 영역: 페이지별 내용이 들어갈 자리 -->
+    <!-- 공지사항 -->
     <main class="main" id="main">
       <header class="page-header">
         <h1 class="page-title">공지사항</h1>
@@ -59,7 +59,7 @@
       </header>
 
       <section>
-        <!-- data-src: 출처별 공지 주소, 공백으로 구분 -->
+        <!-- data-src: iframe으로 띄울 주소 (여러 개면 공백으로 구분) -->
         <div class="tabs" role="tablist">
           <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="all">전체</button>
           <button class="tab" type="button" role="tab" aria-selected="false" data-tab="college" data-src="https://ai.ssu.ac.kr/board/notice">단과대</button>
@@ -67,9 +67,9 @@
           <button class="tab" type="button" role="tab" aria-selected="false" data-tab="insta" data-src="https://www.instagram.com/soongsil1897/embed/ https://www.instagram.com/focussu.66th/embed/ https://www.instagram.com/ai_soongsil/embed/ https://www.instagram.com/ssu_aisw/embed/ https://www.instagram.com/ssu_it_dept/embed/">인스타</button>
         </div>
 
-        <!-- 전체 공지 모음: 출처마다 가장 최신 공지 하나씩 (인스타는 계정마다 하나) -->
-        <!-- 각 항목은 scripts/notice.js가 notices.py의 /api/notices 응답에서 data-source가 같은 공지로 채운다. loading은 채워지면 빠진다 -->
-        <!-- 마지막 조회 시각, 새로 가져오는 중인지 표시 -->
+        <!-- 전체 탭: 출처마다 최신 공지 하나씩 (인스타는 계정마다) -->
+        <!-- 내용은 notice.js가 /api/notices 응답으로 채움 (data-source로 매칭) -->
+        <!-- 마지막 조회 시각 / 가져오는 중 표시 -->
         <p class="notice-status loading" id="notice-status">가져오는 중</p>
         <ul class="notice-list" id="notice-list">
           <li class="notice-item loading" data-source="pr">
@@ -116,7 +116,7 @@
           </li>
         </ul>
 
-        <!-- 단과대, 홍보센터, 인스타: 원본 페이지 iframe -->
+        <!-- 다른 탭은 원본 페이지를 iframe으로 -->
         <div class="notice-frames" id="notice-frames" hidden></div>
       </section>
     </main>

@@ -14,7 +14,7 @@ tabs.forEach(tab => tab.addEventListener('click', () => {
   list.hidden = !isAll;
   status.hidden = !isAll;
   frames.hidden = isAll;
-  // 검색은 전체 탭 목록에만 적용되므로 다른 탭에서는 숨긴다
+  // 검색은 전체 탭에서만 되니까 다른 탭에선 숨김
   search.hidden = !isAll;
   frames.dataset.tab = tab.dataset.tab;
   if (isAll) return;
@@ -34,7 +34,7 @@ tabs.forEach(tab => tab.addEventListener('click', () => {
   fitPrFrame();
 }));
 
-// 전체 탭: 서버(notices.py)가 보관 중인 출처별 최신 공지로 각 항목을 채운다
+// 전체 탭 목록을 서버에서 받은 공지로 채우기
 function showNotices(data) {
   const time = data.checked &&
     new Date(data.checked * 1000).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
@@ -46,7 +46,7 @@ function showNotices(data) {
   list.querySelectorAll('.notice-item').forEach(item => {
     const notice = data.notices[item.dataset.source];
     const title = item.querySelector('.notice-title');
-    // 이전 결과가 없는 항목만 가져오는 동안 로딩으로 둔다
+    // 이전 결과도 없는 항목만 로딩 표시
     item.classList.toggle('loading', !notice && data.refreshing);
     if (!notice) {
       title.textContent = data.refreshing ? '불러오는 중' : '불러오지 못했습니다';
@@ -59,8 +59,8 @@ function showNotices(data) {
   });
 }
 
-// 페이지를 열면 서버에 다시 가져오라고 하고, 끝날 때까지 2초마다 결과를 받아 온다
-// 가져오는 동안에는 이전 결과가 보이고, 새로 받은 항목부터 바뀐다
+// 페이지 열면 서버에 새로 가져오라고 하고 끝날 때까지 2초마다 확인
+// 그동안은 이전 결과가 보이다가 받아진 것부터 바뀜
 async function loadNotices() {
   await fetch('/api/notices/refresh', { method: 'POST' }).catch(() => {});
   while (true) {

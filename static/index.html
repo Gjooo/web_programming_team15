@@ -20,7 +20,7 @@
   </header>
 
   <main>
-    <!-- 소개 + 로그인: 모바일에서는 로그인 카드가 먼저, 넓은 화면에서는 미리보기가 왼쪽 -->
+    <!-- 소개, 로그인. 모바일에선 로그인 카드가 위로 -->
     <section class="container py-5">
       <div class="row g-4">
         <div class="col-lg-5 order-lg-2">
@@ -35,7 +35,7 @@
               </p>
               <p class="text-body-secondary mb-0">흩어져 있는 학교 공지와 내 일정 · 할 일을 한곳에서 확인하세요.</p>
               <div class="d-grid gap-2 mt-auto">
-                <!-- 로그인 상태에 따라 scripts/auth.js가 "대시보드로 이동"으로 바꾼다 -->
+                <!-- 로그인돼 있으면 auth.js가 "대시보드로 이동"으로 바꿈 -->
                 <a class="btn btn-primary btn-lg" id="login-link" href="/auth/login">u-SAINT로 로그인</a>
                 <a class="btn btn-link text-decoration-none" id="guest-link" href="dashboard.html">로그인 없이 둘러보기</a>
               </div>
@@ -51,7 +51,7 @@
       </div>
     </section>
 
-    <!-- 주요 기능: 사이드바 메뉴와 같은 아이콘 · 이름 -->
+    <!-- 주요 기능 (사이드바 메뉴랑 같은 아이콘) -->
     <section class="bg-body-tertiary border-top border-bottom">
       <div class="container py-5">
         <h2 class="landing-section-title mb-4">주요 기능</h2>
